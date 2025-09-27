@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Profile Data Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .results-title {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .results-count {
+            color: #667eea;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .json-container {
+            background: #1e1e1e;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow-x: auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .json-content {
+            color: #f8f8f2;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(102, 126, 234, 0.8);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(102, 126, 234, 1);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .json-string { color: #a6e22e; }
+        .json-number { color: #ae81ff; }
+        .json-boolean { color: #66d9ef; }
+        .json-null { color: #f92672; }
+        .json-key { color: #f8f8f2; }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .input-group {
+                width: 100%;
+            }
+            
+            input, select, .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📸 Instagram Profile Generator</h1>
+            <p class="subtitle">Generate realistic Instagram profile data structures for testing and development</p>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <label for="count">Number of Profiles</label>
+                <input type="number" id="count" min="1" max="50" value="25" />
+            </div>
+            <div class="input-group">
+                <label for="format">Output Format</label>
+                <select id="format">
+                    <option value="individual">Individual JSON Objects</option>
+                    <option value="array">JSON Array</option>
+                    <option value="bulk">Bulk API Format</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="generateProfiles()">
+                🚀 Generate Profiles
+            </button>
+            <button class="btn btn-secondary" onclick="clearResults()">
+                🗑️ Clear Results
+            </button>
+        </div>
+
+        <div id="stats" class="stats" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="profileCount">0</div>
+                <div class="stat-label">Profiles Generated</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalSize">0KB</div>
+                <div class="stat-label">Total Data Size</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgFollowers">0</div>
+                <div class="stat-label">Avg Followers</div>
+            </div>
+        </div>
+
+        <div id="results" class="results" style="display: none;">
+            <div class="results-header">
+                <h2 class="results-title">Generated Profiles</h2>
+                <span class="results-count" id="resultsCount">0 profiles</span>
+            </div>
+            <div id="jsonOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        const usernames = ['alex_dev', 'sarah_codes', 'mike_design', 'lisa_photo', 'john_travel', 'emma_art', 'david_music', 'anna_fitness', 'tom_food', 'jessica_fashion', 'chris_tech', 'maria_beauty', 'ryan_sports', 'sophie_books', 'daniel_gaming', 'olivia_yoga', 'james_business', 'emily_nature', 'matthew_cars', 'sophia_dance'];
+        
+        const fullNames = ['Alex Johnson', 'Sarah Williams', 'Mike Chen', 'Lisa Rodriguez', 'John Smith', 'Emma Davis', 'David Wilson', 'Anna Garcia', 'Tom Brown', 'Jessica Taylor', 'Chris Anderson', 'Maria Martinez', 'Ryan Thompson', 'Sophie Lee', 'Daniel White', 'Olivia Harris', 'James Clark', 'Emily Lewis', 'Matthew Hall', 'Sophia Walker'];
+        
+        const bios = ['💻 Full Stack Developer | Coffee Enthusiast', '🎨 Digital Artist | Creative Soul', '📸 Photography is my passion', '✈️ Travel blogger | Adventure seeker', '🎵 Music producer | Sound engineer', '💪 Fitness coach | Healthy lifestyle', '🍕 Food blogger | Recipe creator', '👗 Fashion influencer | Style guru', '🎮 Gaming streamer | Tech reviewer', '📚 Bookworm | Literature lover'];
+
+        function generateRandomProfile() {
+            const id = Math.floor(Math.random() * 900000) + 100000;
+            const username = usernames[Math.floor(Math.random() * usernames.length)] + Math.floor(Math.random() * 999);
+            const fullName = Math.random() > 0.3 ? fullNames[Math.floor(Math.random() * fullNames.length)] : '';
+            const biography = Math.random() > 0.4 ? bios[Math.floor(Math.random() * bios.length)] : '';
+            const isPrivate = Math.random() > 0.7;
+            const isVerified = Math.random() > 0.9;
+            const isBusiness = Math.random() > 0.8;
+            const isProfessional = Math.random() > 0.85;
+            
+            const followers = Math.floor(Math.random() * 10000);
+            const following = Math.floor(Math.random() * 2000);
+            const posts = Math.floor(Math.random() * 500);
+            const year = 2010 + Math.floor(Math.random() * 15);
+            
+            const categories = ['Artist', 'Musician', 'Blogger', 'Business', 'Education', 'Health', 'Technology'];
+            const categoryName = isBusiness ? categories[Math.floor(Math.random() * categories.length)] : null;
+            
+            return {
+                status: "ok",
+                collected_at: new Date().toISOString(),
+                profile: {
+                    id: id.toString(),
+                    username: username,
+                    full_name: fullName,
+                    biography: biography,
+                    is_private: isPrivate,
+                    is_verified: isVerified,
+                    is_business_account: isBusiness,
+                    is_professional_account: isProfessional,
+                    category_name: categoryName,
+                    business_category_name: isBusiness ? categoryName : null,
+                    profile_pic_url_hd: `https://instagram.famm3-3.fna.fbcdn.net/v/t51.2885-19/${Math.floor(Math.random() * 999999999)}_${Math.floor(Math.random() * 999999999)}_${Math.floor(Math.random() * 999999999)}_n.png?stp=dst-jpg_e0_s150x150_tt6&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xNTAuYzIifQ&_nc_ht=instagram.famm3-3.fna.fbcdn.net&_nc_cat=${Math.floor(Math.random() * 10) + 1}&_nc_oc=Q6cZ2QF466300cJJmpdIaG61A9YZUuMQHv_rBpwuseY1dGw1X-4XAI8acOSonG5RpvBYagk&_nc_ohc=HWmSqLn-tGsQ7kNvwErWRXC&_nc_gid=iysY2HOMhtWPn7Yq11Tucw&edm=ALlQn9MBAAAA&ccb=7-5&ig_cache_key=YW5vbnltb3VzX3Byb2ZpbGVfcGlj.3-ccb7-5&oh=00_AfZ0v-ljTstOfi2MbA9XcS8B0brpBG9H8iIY60uQ8RKQrg&oe=${Math.floor(Math.random() * 99999999).toString(16).toUpperCase()}&_nc_sid=e7f676`,
+                    external_url: Math.random() > 0.7 ? `https://www.${username}.com` : null,
+                    followers: followers,
+                    following: following,
+                    posts: posts,
+                    account_creation_year: year
+                },
+                credit: "Null"
+            };
+        }
+
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        function generateProfiles() {
+            const count = parseInt(document.getElementById('count').value);
+            const format = document.getElementById('format').value;
+            
+            document.getElementById('jsonOutput').innerHTML = '<div class="loading">🔄 Generating profiles...</div>';
+            document.getElementById('results').style.display = 'block';
+            
+            setTimeout(() => {
+                const profiles = [];
+                for (let i = 0; i < count; i++) {
+                    profiles.push(generateRandomProfile());
+                }
+
+                let output = '';
+                let totalSize = 0;
+                let totalFollowers = 0;
+
+                profiles.forEach(profile => {
+                    totalFollowers += profile.profile.followers;
+                });
+
+                if (format === 'individual') {
+                    profiles.forEach((profile, index) => {
+                        const jsonString = JSON.stringify(profile, null, 4);
+                        totalSize += jsonString.length;
+                        output += `
+                            <div class="json-container">
+                                <button class="copy-btn" onclick="copyToClipboard(this, ${index})">📋 Copy</button>
+                                <div class="json-content">${syntaxHighlight(jsonString)}</div>
+                            </div>
+                        `;
+                    });
+                } else if (format === 'array') {
+                    const jsonString = JSON.stringify(profiles, null, 4);
+                    totalSize = jsonString.length;
+                    output = `
+                        <div class="json-container">
+                            <button class="copy-btn" onclick="copyToClipboard(this, 'array')">📋 Copy All</button>
+                            <div class="json-content">${syntaxHighlight(jsonString)}</div>
+                        </div>
+                    `;
+                } else if (format === 'bulk') {
+                    const bulkData = {
+                        total_profiles: count,
+                        generated_at: new Date().toISOString(),
+                        profiles: profiles
+                    };
+                    const jsonString = JSON.stringify(bulkData, null, 4);
+                    totalSize = jsonString.length;
+                    output = `
+                        <div class="json-container">
+                            <button class="copy-btn" onclick="copyToClipboard(this, 'bulk')">📋 Copy Bulk</button>
+                            <div class="json-content">${syntaxHighlight(jsonString)}</div>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('jsonOutput').innerHTML = output;
+                document.getElementById('resultsCount').textContent = `${count} profiles`;
+                
+                // Update stats
+                document.getElementById('profileCount').textContent = count;
+                document.getElementById('totalSize').textContent = Math.round(totalSize / 1024) + 'KB';
+                document.getElementById('avgFollowers').textContent = Math.round(totalFollowers / count);
+                document.getElementById('stats').style.display = 'grid';
+
+                // Store profiles for copying
+                window.generatedProfiles = profiles;
+            }, 500);
+        }
+
+        function copyToClipboard(button, index) {
+            let textToCopy = '';
+            
+            if (index === 'array') {
+                textToCopy = JSON.stringify(window.generatedProfiles, null, 4);
+            } else if (index === 'bulk') {
+                const bulkData = {
+                    total_profiles: window.generatedProfiles.length,
+                    generated_at: new Date().toISOString(),
+                    profiles: window.generatedProfiles
+                };
+                textToCopy = JSON.stringify(bulkData, null, 4);
+            } else {
+                textToCopy = JSON.stringify(window.generatedProfiles[index], null, 4);
+            }
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✅ Copied!';
+                button.style.background = 'rgba(40, 167, 69, 0.8)';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = 'rgba(102, 126, 234, 0.8)';
+                }, 2000);
+            }).catch(() => {
+                button.textContent = '❌ Failed';
+                button.style.background = 'rgba(220, 53, 69, 0.8)';
+                setTimeout(() => {
+                    button.textContent = '📋 Copy';
+                    button.style.background = 'rgba(102, 126, 234, 0.8)';
+                }, 2000);
+            });
+        }
+
+        function clearResults() {
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            window.generatedProfiles = null;
+        }
+    </script>
+</body>
+</html>
